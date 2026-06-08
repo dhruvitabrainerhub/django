@@ -1,0 +1,41 @@
+{% extends 'layout.html' %}
+
+{% block title %}Chai Search Results{% endblock %}
+
+{% block content %}
+<div class="search-page">
+    <h1>Chai Search Results</h1>
+
+    <form method="GET" action="{% url 'search' %}" class="search-form">
+        <input type="text" name="q" value="{{ query }}" placeholder="Search masala, ginger..." />
+        <button type="submit">Search</button>
+    </form>
+
+    {% if query %}
+    <p class="search-meta">Showing results for: <strong>{{ query }}</strong></p>
+    {% endif %}
+
+    {% if es_unavailable %}
+    <div class="alert alert-warning">
+        Elasticsearch is not running — showing results from the database.
+    </div>
+    {% endif %}
+
+    {% if chais %}
+        {% for chai in chais %}
+        <div class="search-result">
+            <h2>{{ chai.name }}</h2>
+            <p class="type">{{ chai.chai_type }}</p>
+            {% if chai.description %}
+            <p class="desc">{{ chai.description }}</p>
+            {% endif %}
+            <p class="date">Added on: {{ chai.date_added }}</p>
+        </div>
+        {% endfor %}
+    {% elif query %}
+        <p class="no-results">No chais found for "{{ query }}".</p>
+    {% endif %}
+
+    <a href="{% url 'blog' %}" class="back-link">← Back to Blog</a>
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends 'layout.html' %}
+
+{% block title %}Payment Successful{% endblock %}
+{% block body_class %}payment-body{% endblock %}
+{% block show_nav %}{% endblock %}
+
+{% block content %}
+<div class="payment-card">
+    <div style="width:4rem;height:4rem;background:#34d399;border-radius:0.75rem;display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem;font-size:1.75rem;color:#fff;">✓</div>
+    <h1>Payment Successful!</h1>
+    <p style="color:#a7f3d0;margin-bottom:1.5rem;">Your chai order has been confirmed.</p>
+
+    {% if payment %}
+    <div class="payment-details">
+        <div class="payment-row"><span>Chai</span><span>{{ payment.chai.name }}</span></div>
+        <div class="payment-row"><span>Type</span><span>{{ payment.chai.chai_type }}</span></div>
+        <div class="payment-row"><span>Amount Paid</span><span>₹{{ payment.amount }}</span></div>
+        <div class="payment-row"><span>Status</span><span style="font-weight:700;text-transform:uppercase;">{{ payment.status }}</span></div>
+        <div class="payment-row"><span>Session / Payment ID</span><span style="font-size:0.75rem;">{{ payment.payment_intent_id|default:payment.stripe_session_id|truncatechars:24 }}</span></div>
+        <div class="payment-row" style="border:none;"><span>Date</span><span>{{ payment.payment_date|date:"d M Y, H:i" }}</span></div>
+    </div>
+    {% else %}
+    <p style="color:#a7f3d0;">Payment received. Check admin for details.</p>
+    {% endif %}
+
+    <a href="{% url 'home' %}" class="btn-home">🏠 Back to Home</a>
+</div>
+{% endblock %}

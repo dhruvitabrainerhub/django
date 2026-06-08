@@ -1,0 +1,57 @@
+{% extends 'layout.html' %}
+{% block title %}Blog Page{% endblock %}
+{% block body_class %}blog-page{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    {% if not user.is_authenticated %}
+    <div class="alert alert-warning" style="margin:1rem;">
+        Please <a href="{% url 'admin:login' %}?next={% url 'blog' %}">login</a> to buy chai with Stripe.
+    </div>
+    {% endif %}
+
+    <div class="chai-grid">
+        {% for chai in chais %}
+        <article class="chai-card">
+            <div class="chai-card-image">
+                <img src="{{ chai.image.url }}" alt="{{ chai.name }}" />
+                <div class="chai-card-overlay">
+                    <h3>{{ chai.name }}</h3>
+                    <p class="price">₹{{ chai.price|floatformat:2 }}</p>
+                </div>
+            </div>
+            <button type="button" class="btn-buy" onclick="buyNow('{{ chai.id }}')"
+                {% if not user.is_authenticated %}disabled title="Login required"{% endif %}>
+                💳 Buy Now - ₹{{ chai.price|floatformat:2 }}
+            </button>
+        </article>
+        {% empty %}
+        <p style="color:#fff;padding:2rem;">No chai added yet. Add from <a href="/admin/" style="text-decoration:underline">admin</a>.</p>
+        {% endfor %}
+    </div>
+</div>
+
+{% if STRIPE_PUBLISHABLE_KEY %}
+<script src="https://js.stripe.com/v3/"></script>
+<script>
+    const stripe = Stripe('{{ STRIPE_PUBLISHABLE_KEY }}');
+
+    function buyNow(productId) {
+        fetch("{% url 'create-checkout-session' %}", {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ product_id: productId })
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.error) {
+                alert(data.error);
+                return;
+            }
+            return stripe.redirectToCheckout({ sessionId: data.sessionId });
+        })
+        .catch(err => console.error(err));
+    }
+</script>
+{% endif %}
+{% endblock %}

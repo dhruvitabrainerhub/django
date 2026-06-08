@@ -1,0 +1,15 @@
+{% extends 'layout.html' %}
+
+{% block title %}Home Page{% endblock %}
+{% block body_class %}home-body{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <h1>Welcome to Large Effect</h1>
+    <p>Discover and search for the best varieties of chai.</p>
+    <div class="hero-actions">
+        <a href="{% url 'blog' %}" class="btn-primary">View Blog</a>
+        <a href="{% url 'search' %}" class="btn-outline">Try Search</a>
+    </div>
+</div>
+{% endblock %}
